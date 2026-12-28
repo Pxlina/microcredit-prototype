@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>МикроКредит — прототип: веб-страница и приложение</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F5F0; --surface:#FFFFFF; --ink:#191511; --muted:#6E685C;
+  --line:#E5E0D5; --accent:#0E6B4E; --accent-dark:#0A5039; --accent-soft:#EAF3EF;
+  --danger:#C2402A; --amber:#9A6A16; --bezel:#171512;
+  --radius:16px; --shadow:0 1px 2px rgba(25,21,17,.05),0 12px 32px -12px rgba(25,21,17,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+
+/* ── верхний переключатель прототипа ───────────────── */
+.proto-bar{position:sticky;top:0;z-index:50;background:rgba(247,245,240,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.proto-bar .inner{max-width:1120px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.proto-bar .proto-tag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.view-switch{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.view-switch button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.view-switch button.active{background:var(--ink);color:#fff}
+.view{display:none}
+.view.active{display:block}
+
+/* ── ЛЕНДИНГ ───────────────────────────────────────── */
+.site-header{border-bottom:1px solid var(--line);background:rgba(247,245,240,.85)}
+.site-header .inner{max-width:1120px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;gap:32px}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+.logo-mark{width:26px;height:26px;border-radius:8px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800}
+.nav{display:flex;gap:24px;font-size:14.5px;font-weight:600;color:var(--muted)}
+.nav a{text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.header-cta{margin-left:auto;display:flex;gap:10px;align-items:center}
+.btn{border-radius:10px;padding:11px 20px;font-size:14.5px;font-weight:700;border:1px solid transparent;transition:background .15s,color .15s,border-color .15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-outline{background:transparent;border-color:var(--ink);color:var(--ink)}
+.btn-outline:hover{background:var(--ink);color:#fff}
+.btn-ghost{background:transparent;color:var(--muted);padding:11px 8px}
+.btn-ghost:hover{color:var(--ink)}
+.btn-sm{padding:8px 14px;font-size:13.5px}
+
+.hero{max-width:1120px;margin:0 auto;padding:64px 24px 72px;display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center}
+.overline{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+.hero h1{font-size:clamp(36px,4.6vw,54px);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .sub{font-size:18px;color:var(--muted);margin:20px 0 28px;max-width:46ch}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero .fineprint{margin-top:22px;font-size:13px;color:var(--muted)}
+.hero .fineprint b{color:var(--ink)}
+
+/* калькулятор */
+.calc-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px}
+.calc-card h3{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
+.calc-row{margin-bottom:22px}
+.calc-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.calc-top label{font-size:14px;font-weight:600;color:var(--muted)}
+.calc-top output{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:4px;border-radius:2px;background:var(--line);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:grab}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:grab}
+.calc-result{border-top:1px dashed var(--line);padding-top:18px;display:flex;justify-content:space-between;align-items:flex-end}
+.calc-result .lbl{font-size:13px;color:var(--muted);font-weight:600}
+.calc-result .sum{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.calc-result .date{font-size:12.5px;color:var(--muted);margin-top:4px}
+.calc-psk{margin-top:14px;font-size:11.5px;color:var(--muted);background:var(--bg);border-radius:8px;padding:8px 10px}
+.calc-card .btn{width:100%;margin-top:16px;padding:14px;font-size:15px}
+
+/* шаги */
+.steps{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface)}
+.steps .inner{max-width:1120px;margin:0 auto;padding:56px 24px}
+.steps h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin-bottom:36px}
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.step{padding:0 26px 0 0;position:relative}
+.step + .step{padding-left:26px;border-left:1px solid var(--line)}
+.step .num{font-size:13px;font-weight:800;color:var(--accent);background:var(--accent-soft);width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px}
+.step h4{font-size:16.5px;font-weight:800;margin-bottom:6px}
+.step p{font-size:14px;color:var(--muted)}
+
+/* сегменты */
+.segments{max-width:1120px;margin:0 auto;padding:64px 24px;display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:stretch}
+.seg-card{border-radius:var(--radius);padding:34px;border:1px solid var(--line);display:flex;flex-direction:column}
+.seg-card h3{font-size:24px;font-weight:800;margin-bottom:4px}
+.seg-card .seg-sub{font-size:14px;color:var(--muted);margin-bottom:22px}
+.seg-card ul{list-style:none;margin-bottom:24px}
+.seg-card li{font-size:14.5px;padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px}
+.seg-card li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg-card .btn{margin-top:auto;align-self:flex-start}
+.seg-person{background:var(--surface)}
+.seg-biz{background:var(--ink);color:#F4F1EA;border-color:var(--ink)}
+.seg-biz .seg-sub,.seg-biz li{color:#B9B2A4;border-color:#332E27}
+.seg-biz li b{color:#fff}
+.seg-biz .btn-primary{background:var(--accent);color:#fff}
+.seg-biz .btn-primary:hover{background:#12916A}
+.seg-biz .calc-inline{margin-top:18px;padding:16px;border:1px solid #332E27;border-radius:12px;font-size:13px;color:#B9B2A4}
+.seg-biz .calc-inline b{color:#fff;font-size:16px;display:block;margin-top:4px;font-variant-numeric:tabular-nums}
+
+/* доверие */
+.trust{border-top:1px solid var(--line)}
+.trust .inner{max-width:1120px;margin:0 auto;padding:44px 24px;display:flex;flex-wrap:wrap;gap:14px 48px;font-size:13.5px;color:var(--muted)}
+.trust b{color:var(--ink)}
+
+/* FAQ */
+.faq{max-width:1120px;margin:0 auto;padding:24px 24px 72px;display:grid;grid-template-columns:.55fr 1fr;gap:48px}
+.faq h2{font-size:clamp(24px,3vw,32px);font-weight:800}
+.faq details{border-bottom:1px solid var(--line);padding:16px 4px}
+.faq summary{font-size:15.5px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.faq summary::after{content:'+';font-weight:400;font-size:20px;color:var(--muted)}
+.faq details[open] summary::after{content:'–'}
+.faq .a{font-size:14px;color:var(--muted);padding-top:10px;max-width:60ch}
+
+footer.site{border-top:1px solid var(--line);background:var(--surface)}
+footer.site .inner{max-width:1120px;margin:0 auto;padding:36px 24px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+footer.site .legal{max-width:66ch;font-size:11.5px;margin-top:10px}
+
+/* ── ПРИЛОЖЕНИЕ (общее) ─────────────────────────────── */
+.app-view{max-width:1120px;margin:0 auto;padding:48px 24px 80px}
+.app-view > .app-head{margin-bottom:36px;max-width:70ch}
+.app-view > .app-head h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin-bottom:10px}
+.app-view > .app-head p{font-size:16px;color:var(--muted)}
+.duo{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:start}
+
+/* телефон */
+.phone{width:378px;background:var(--bezel);border-radius:44px;padding:12px;box-shadow:0 24px 64px -24px rgba(25,21,17,.4);position:sticky;top:84px}
+.screen{background:#FBFAF7;border-radius:34px;height:742px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.notch{width:110px;height:26px;background:var(--bezel);border-radius:0 0 18px 18px;margin:0 auto}
+.app-top{padding:18px 20px 12px;display:flex;align-items:center;justify-content:space-between}
+.app-top .who{font-size:11px;color:var(--muted);font-weight:600}
+.app-top .who b{display:block;font-size:15px;color:var(--ink);font-weight:800}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.app-body{flex:1;overflow-y:auto;padding:4px 20px 20px;scrollbar-width:none}
+.app-body::-webkit-scrollbar{display:none}
+.tabbar{border-top:1px solid var(--line);background:#fff;display:flex}
+.tabbar button{flex:1;border:0;background:none;padding:11px 4px 13px;font-size:10.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar button .t-ico{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.tabbar button.active{color:var(--accent-dark)}
+.tabbar button.active .t-ico{background:var(--accent-soft)}
+.app-tab{display:none}
+.app-tab.active{display:block}
+
+/* карточки внутри телефона */
+.m-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.m-card h4{font-size:13px;font-weight:800;margin-bottom:10px}
+.m-label{font-size:12px;color:var(--muted);font-weight:600}
+.m-val{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.m-grid{display:flex;justify-content:space-between}
+.progress-track{height:5px;border-radius:3px;background:var(--line);margin:8px 0 4px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:3px}
+.m-btn{width:100%;border:0;border-radius:11px;padding:13px;font-size:14.5px;font-weight:800;background:var(--accent);color:#fff}
+.m-btn:hover{background:var(--accent-dark)}
+.m-btn-outline{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.m-btn-outline:hover{border-color:var(--ink);background:#fff}
+.wizard-steps{display:flex;gap:6px;margin:6px 0 18px}
+.wizard-steps span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.wizard-steps span.done{background:var(--accent)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;font-family:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+.field input:focus{outline:none;border-color:var(--accent)}
+.mini-calc{background:var(--accent-soft);border-radius:12px;padding:14px;margin-top:14px}
+.mini-calc .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);padding:3px 0;font-weight:600}
+.mini-calc .row.total{color:var(--ink);font-size:14px;font-weight:800;border-top:1px dashed #C9DCD3;margin-top:6px;padding-top:8px}
+.mini-calc .row b{font-variant-numeric:tabular-nums}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px}
+.pill-ok{background:var(--accent-soft);color:var(--accent-dark)}
+.pill-wait{background:#F5EDDC;color:var(--amber)}
+.pill-danger{background:#F7E4DF;color:var(--danger)}
+.pay-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pay-row:last-child{border-bottom:0}
+.pay-row .d{color:var(--muted);font-size:12px}
+.check-big{width:64px;height:64px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;margin:24px auto 16px}
+.sched-note{font-size:11.5px;color:var(--muted);margin-top:10px}
+
+/* аннотации */
+.notes h3{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.notes ul{list-style:none}
+.notes li{padding:14px 0 14px;border-bottom:1px solid var(--line)}
+.notes li b{display:block;font-size:15px;margin-bottom:4px}
+.notes li p{font-size:13.5px;color:var(--muted);max-width:58ch}
+
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr;gap:36px;padding-top:40px}
+  .steps-grid{grid-template-columns:1fr 1fr;row-gap:36px}
+  .step:nth-child(3){border-left:0}
+  .segments{grid-template-columns:1fr}
+  .duo{grid-template-columns:1fr;justify-items:center}
+  .phone{position:static}
+  .faq{grid-template-columns:1fr;gap:24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <div class="inner">
+    <span class="proto-tag">Прототип · МикроКредит</span>
+    <div class="view-switch" role="tablist">
+      <button class="active" data-view="v-landing">Веб-страница</button>
+      <button data-view="v-app">Приложение · Частным</button>
+      <button data-view="v-biz">Приложение · Бизнесу</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ VIEW 1: ЛЕНДИНГ ══════════ -->
+<section class="view active" id="v-landing">
+  <header class="site-header">
+    <div class="inner">
+      <span class="logo"><span class="logo-mark">М</span>МикроКредит</span>
+      <nav class="nav">
+        <a href="#segments">Частным</a>
+        <a href="#segments">Бизнесу</a>
+        <a href="#faq">Вопросы</a>
+      </nav>
+      <div class="header-cta">
+        <a class="btn btn-ghost btn-sm">Войти</a>
+        <button class="btn btn-primary btn-sm">Получить деньги</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div>
+      <p class="overline">Микрофинансовая компания</p>
+      <h1>Займ на карту<br>за <em>15 минут</em></h1>
+      <p class="sub">Без визита в офис, залога и справок. Решение автоматически — по паспорту и данным карты.</p>
+      <div class="ctas">
+        <button class="btn btn-primary">Оформить заявку</button>
+        <a href="#segments" class="btn btn-outline">Я бизнес — мне до 3 000 000 ₽</a>
+      </div>
+      <p class="fineprint">Ставка от <b>0% в день</b> при первом займе до 15 000 ₽ · до 100 000 ₽ · на срок до 30 дней</p>
+    </div>
+
+    <div class="calc-card">
+      <h3>Калькулятор займа</h3>
+      <div class="calc-row">
+        <div class="calc-top"><label for="c-amount">Сумма</label><output id="c-amount-out" for="c-amount"></output></div>
+        <input type="range" id="c-amount" min="5000" max="100000" step="1000" value="30000">
+      </div>
+      <div class="calc-row">
+        <div class="calc-top"><label for="c-days">Срок</label><output id="c-days-out" for="c-days"></output></div>
+        <input type="range" id="c-days" min="5" max="30" step="1" value="14">
+      </div>
+      <div class="calc-result">
+        <div>
+          <div class="lbl">К возврату</div>
+          <div class="sum" id="c-total">—</div>
+          <div class="date" id="c-date">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="lbl">Ставка</div>
+          <div class="sum" style="font-size:18px" id="c-rate">—</div>
+        </div>
+      </div>
+      <div class="calc-psk" id="c-psk">—</div>
+      <button class="btn btn-primary" onclick="alert('В прототипе: переход к шагу 1 заявки в приложении')">Получить деньги →</button>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="inner">
+      <h2>Как это работает</h2>
+      <div class="steps-grid">
+        <div class="step"><span class="num">1</span><h4>Заявка — 5 минут</h4><p>Паспорт, карта и телефон. Всё вводится один раз и сохраняется.</p></div>
+        <div class="step"><span class="num">2</span><h4>Решение — 2 минуты</h4><p>Автоматическая скоринговая проверка, без звонков и офиса.</p></div>
+        <div class="step"><span class="num">3</span><h4>Деньги сразу</h4><p>Зачисление на карту любого банка — обычно за несколько минут.</p></div>
+        <div class="step"><span class="num">4</span><h4>Возврат</h4><p>Одним платежом или частями, досрочно — без комиссий и штрафов.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="segments" id="segments">
+    <div class="seg-card seg-person">
+      <h3>Частным лицам</h3>
+      <p class="seg-sub">Небольшие суммы до зарплаты</p>
+      <ul>
+        <li>Первый займ<span><b>0% в день</b></span></li>
+        <li>Сумма<span><b>до 100 000 ₽</b></span></li>
+        <li>Срок<span><b>5–30 дней</b></span></li>
+        <li>Документы<span><b>только паспорт</b></span></li>
+      </ul>
+      <button class="btn btn-primary btn-sm">Оформить займ</button>
+    </div>
+    <div class="seg-card seg-biz">
+      <h3>Бизнесу</h3>
+      <p class="seg-sub">Микрозайм на оборотные средства — быстрее любого банка</p>
+      <ul>
+        <li>Сумма<span><b>100 000 – 3 000 000 ₽</b></span></li>
+        <li>Срок<span><b>до 12 месяцев</b></span></li>
+        <li>Решение<span><b>за 1 рабочий день</b></span></li>
+        <li>Нужны<span><b>ИНН + обороты по счёту</b></span></li>
+      </ul>
+      <div class="calc-inline">Пример: 1 000 000 ₽ на 6 месяцев, ставка 1,5% в месяц
+        <b id="biz-example">—</b>
+      </div>
+      <button class="btn btn-primary btn-sm">Заявка для бизнеса</button>
+    </div>
+  </div>
+
+  <div class="trust">
+    <div class="inner">
+      <span><b>Лицензия ЦБ РФ</b> · МФК № (условный номер — заполнить)</span>
+      <span><b>292% годовых</b> — предельный ПСК по закону</span>
+      <span><b>152-ФЗ</b> — персональные данные защищены</span>
+      <span><b>Досрочное погашение</b> — в любой день, проценты только за фактический срок</span>
+    </div>
+  </div>
+
+  <div class="faq" id="faq">
+    <h2>Частые вопросы</h2>
+    <div>
+      <details><summary>Что делать, если не могу вернуть вовремя?</summary><p class="a">За 3 дня до даты платежа приложение предложит продление на новый срок с уплатой начисленных процентов. Просрочка сверх лимита — по закону прекращает начисление процентов.</p></details>
+      <details><summary>Что нужно, чтобы получить деньги?</summary><p class="a">Паспорт, карта любого банка, оформленная на вас, и телефон. Для бизнеса — ИНН, ОГРП и выписка по расчётному счёту за последние 3 месяца.</p></details>
+      <details><summary>Влияет ли кредитная история?</summary><p class="a">Скоринг смотрит на десятки параметров, а не только на КИ. Отказ по одной заявке не блокирует повторную через 30 дней, а досрочное погашение её улучшает.</p></details>
+      <details><summary>Как считается ставка?</summary><p class="a">Проценты начисляются ежедневно на фактический остаток долга. Досрочное погашение всегда уменьшает итоговую сумму — платите только за дни пользования.</p></details>
+    </div>
+  </div>
+
+  <footer class="site">
+    <div class="inner">
+      <span class="logo"><span class="logo-mark">М</span>МикроКредит</span>
+      <span>8 800 000-00-00 · help@пример.рф</span>
+      <span>
+        © 2026 МикроКредит (пример)
+        <p class="legal">Прототип интерфейса. Условия, тарифы и номер лицензии — заполнители. Информация не является публичной офертой; точные условия фиксируются в индивидуальных условиях договора займа.</p>
+      </span>
+    </div>
+  </footer>
+</section>
+
+<!-- ══════════ VIEW 2: ПРИЛОЖЕНИЕ · ЧАСТНЫМ ══════════ -->
+<section class="view" id="v-app">
+  <div class="app-view">
+    <div class="app-head">
+      <h2>Приложение · Частным лицам</h2>
+      <p>Три экрана — заявка-визард, активные займы с оплатой в один тап, профиль. Попробуйте калькулятор и кнопки «Далее».</p>
+    </div>
+    <div class="duo">
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="app-top">
+            <div class="who">Добрый день<b>Анна</b></div>
+            <div class="avatar">А</div>
+          </div>
+          <div class="app-body">
+
+            <!-- TAB: заявка -->
+            <div class="app-tab active" id="p-tab-apply">
+              <div class="wizard-steps"><span class="done" data-ws="1"></span><span data-ws="2"></span><span data-ws="3"></span></div>
+
+              <div class="m-card" id="pw-1">
+                <h4>Сумма и срок</h4>
+                <div class="calc-row" style="margin-bottom:14px">
+                  <div class="calc-top"><label class="m-label">Сумма</label><output class="m-val" id="p-amount-out"></output></div>
+                  <input type="range" id="p-amount" min="5000" max="100000" step="1000" value="15000">
+                </div>
+                <div class="calc-row" style="margin-bottom:0">
+                  <div class="calc-top"><label class="m-label">Срок</label><output class="m-val" id="p-days-out"></output></div>
+                  <input type="range" id="p-days" min="5" max="30" step="1" value="14">
+                </div>
+                <div class="mini-calc">
+                  <div class="row"><span>Ставка</span><b id="p-rate">—</b></div>
+                  <div class="row"><span>К возврату</span><b id="p-total">—</b></div>
+                  <div class="row"><span>Дата платежа</span><b id="p-date">—</b></div>
+                  <div class="row total"><span>Первый займ</span><b id="p-first">—</b></div>
+                </div>
+                <button class="m-btn" style="margin-top:14px" onclick="pStep(2)">Далее</button>
+              </div>
+
+              <div class="m-card" id="pw-2" style="display:none">
+                <h4>Паспортные данные</h4>
+                <div class="field"><label>ФИО</label><input type="text" value="Анна Петрова" readonly></div>
+                <div class="field"><label>Серия и номер паспорта</label><input type="text" placeholder="0000 000000"></div>
+                <div class="field"><label>СНИЛС</label><input type="text" placeholder="000-000-000 00"></div>
+                <div class="field"><label>Адрес регистрации</label><input type="text" placeholder="Как в паспорте"></div>
+                <p class="sched-note">Проверим данные автоматически — фото паспорта не нужно.</p>
+                <button class="m-btn" style="margin-top:14px" onclick="pStep(3)">Отправить на проверку</button>
+                <button class="m-btn m-btn-outline" style="margin-top:8px" onclick="pStep(1)">Назад</button>
+              </div>
+
+              <div class="m-card" id="pw-3" style="display:none;text-align:center">
+                <div class="check-big" id="p-check">✓</div>
+                <h4 id="p-status-h">Решение принимается…</h4>
+                <p class="sched-note" id="p-status-p" style="margin-top:6px">Обычно это занимает до 2 минут. Можно закрыть приложение — придёт push.</p>
+                <div id="p-approved" style="display:none">
+                  <div class="mini-calc" style="text-align:left;margin-top:14px">
+                    <div class="row total"><span>Одобрено</span><b id="p-approved-sum">—</b></div>
+                    <div class="row"><span>На карту •• 4417</span><b id="p-approved-date">—</b></div>
+                  </div>
+                  <button class="m-btn" style="margin-top:14px" onclick="alert('В прототипе: зачисление на карту')">Получить деньги</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: мои займы -->
+            <div class="app-tab" id="p-tab-loans">
+              <div class="m-card" style="border-left:4px solid var(--accent)">
+                <div class="m-grid"><div><div class="m-label">Займ до зарплаты</div><div class="m-val" style="font-size:22px">24 500 ₽</div><div class="m-label" style="margin-top:2px" id="p-loan-date">до 28 декабря</div></div>
+                <span class="status-pill pill-ok">Активен</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:40%"></div></div>
+                <p class="sched-note" style="margin:2px 0 12px">Выплачено 40% · осталось 14 дней</p>
+                <button class="m-btn" onclick="alert('В прототипе: экран оплаты — картой или СБП')">Оплатить · 14 700 ₽</button>
+                <button class="m-btn m-btn-outline" style="margin-top:8px" onclick="alert('В прототипе: продление срока')">Продлить срок</button>
+              </div>
+              <div class="m-card">
+                <h4>График</h4>
+                <div class="pay-row"><div>Платёж 1 из 2<div class="d">14 декабря</div></div><b>9 800 ₽</b></div>
+                <div class="pay-row"><div>Платёж 2 из 2<div class="d">28 декабря</div></div><b>14 700 ₽</b></div>
+                <p class="sched-note">Досрочная оплата пересчитает проценты за фактические дни.</p>
+              </div>
+              <div class="m-card">
+                <h4>История</h4>
+                <div class="pay-row"><div>Займ 12 000 ₽ · 10 дней<div class="d">закрыт 3 ноября</div></div><span class="status-pill pill-ok">Выплачен</span></div>
+                <div class="pay-row"><div>Займ 8 000 ₽ · 7 дней<div class="d">закрыт 6 октября</div></div><span class="status-pill pill-ok">Выплачен</span></div>
+              </div>
+            </div>
+
+            <!-- TAB: профиль -->
+            <div class="app-tab" id="p-tab-profile">
+              <div class="m-card">
+                <h4>Карта для зачисления</h4>
+                <div class="pay-row"><div>МИР •• 4417<div class="d">основная · зарплата 15-го числа</div></div><b>—</b></div>
+              </div>
+              <div class="m-card">
+                <h4>Документы</h4>
+                <div class="pay-row"><div>Договор займа №4711<div class="d">PDF · 1.2 МБ</div></div><b>↓</b></div>
+                <div class="pay-row"><div>Индивидуальные условия<div class="d">PDF · 0.4 МБ</div></div><b>↓</b></div>
+              </div>
+              <div class="m-card">
+                <h4>Настройки</h4>
+                <div class="pay-row"><div>Push о платежах<div class="d">за 3 дня и в день списания</div></div><span class="status-pill pill-ok">Вкл</span></div>
+                <div class="pay-row"><div>Автопродление займа</div><span class="status-pill pill-wait">Выкл</span></div>
+              </div>
+            </div>
+
+          </div>
+          <div class="tabbar">
+            <button class="active" data-tab="p-tab-apply" onclick="phoneTab(this)"><span class="t-ico">₽</span>Заявка</button>
+            <button data-tab="p-tab-loans" onclick="phoneTab(this)"><span class="t-ico">≡</span>Мои займы</button>
+            <button data-tab="p-tab-profile" onclick="phoneTab(this)"><span class="t-ico">А</span>Профиль</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <h3>Решения по дизайну</h3>
+        <ul>
+          <li><b>Заявка — визард, а не одна длинная форма</b><p>Три коротких шага снижают бросание на полпути. Сумма и срок идут первыми: человек мгновенно видит «к возврату» и только потом решает, тратить ли время на анкету.</p></li>
+          <li><b>Числа — всегда табличные, всегда на виду</b><p>Сумма к возврату, дата и ставка считаются живьём при движении ползунка. Никаких «условия в договоре»: главный страх заёмщика — скрытые проценты — закрыт прямо на первом экране.</p></li>
+          <li><b>Экран «Мои займы» — про действия, а не отчёт</b><p>Активный займ сверху: остаток, прогресс и главная кнопка «Оплатить» в пределах одного взгляда. Продление — отдельная явная кнопка, не мелкая ссылка.</p></li>
+          <li><b>Push за 3 дня до платежа + автоплатёж</b><p>Микрозайм просрочивают по забывчивости чаще, чем по бедности. Напоминание и списание с карты — это и лояльность, и меньший риск для компании.</p></li>
+          <li><b>Тёмная полоса прогресса на полдолга</b><p>Визуальный якорь «вы уже почти всё отдали» уменьшает тревогу и подстёгивает досрочное погашение, выгодное обеим сторонам.</p></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ VIEW 3: ПРИЛОЖЕНИЕ · БИЗНЕСУ ══════════ -->
+<section class="view" id="v-biz">
+  <div class="app-view">
+    <div class="app-head">
+      <h2>Приложение · Бизнесу</h2>
+      <p>Не разовый займ, а кредитная линия с лимитом: взял транш — вернул — лимит освободился. Плюс документы и платежи.</p>
+    </div>
+    <div class="duo">
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="app-top">
+            <div class="who">ООО «Ромашка» · ИНН 7700…<b>Кредитная линия</b></div>
+            <div class="avatar">Р</div>
+          </div>
+          <div class="app-body">
+
+            <!-- TAB: линия -->
+            <div class="app-tab active" id="b-tab-line">
+              <div class="m-card" style="background:var(--ink);border-color:var(--ink);color:#F4F1EA">
+                <div class="m-label" style="color:#B9B2A4">Доступный лимит</div>
+                <div class="m-val" style="font-size:26px;color:#fff">1 650 000 ₽</div>
+                <div class="progress-track" style="background:#332E27"><div class="progress-fill" style="width:45%;background:#2FA57C"></div></div>
+                <p class="sched-note" style="color:#B9B2A4">Использовано 350 000 ₽ из 2 000 000 ₽</p>
+              </div>
+              <div class="m-card">
+                <h4>Взять новый транш</h4>
+                <div class="calc-row" style="margin-bottom:14px">
+                  <div class="calc-top"><label class="m-label">Сумма транша</label><output class="m-val" id="b-amount-out"></output></div>
+                  <input type="range" id="b-amount" min="100000" max="1650000" step="50000" value="500000">
+                </div>
+                <div class="mini-calc">
+                  <div class="row"><span>Ставка</span><b>1,5% в месяц</b></div>
+                  <div class="row"><span>Срок</span><b>6 месяцев</b></div>
+                  <div class="row total"><span>Платёж в месяц (аннуитет)</span><b id="b-monthly">—</b></div>
+                </div>
+                <button class="m-btn" style="margin-top:14px" onclick="alert('В прототипе: подпись договора — SMS-код или ЭЦП')">Выбрать транш</button>
+              </div>
+              <div class="m-card">
+                <h4>Активные транши</h4>
+                <div class="pay-row"><div>Транш 350 000 ₽ · до 15 марта<div class="d">ставка 1,5%/мес · платёж 15-го числа</div></div><span class="status-pill pill-ok">Платится</span></div>
+                <div class="pay-row"><div>Транш 200 000 ₽ · до 20 января<div class="d">погашен досрочно 2 декабря</div></div><span class="status-pill pill-ok">Закрыт</span></div>
+              </div>
+            </div>
+
+            <!-- TAB: платежи -->
+            <div class="app-tab" id="b-tab-pay">
+              <div class="m-card" style="border-left:4px solid var(--danger)">
+                <div class="m-grid"><div><div class="m-label">Ближайший платёж</div><div class="m-val" style="font-size:22px">60 480 ₽</div><div class="m-label" style="margin-top:2px">15 декабря · через 1 день</div></div><span class="status-pill pill-danger">Скоро</span></div>
+                <button class="m-btn" style="margin-top:12px" onclick="alert('В прототипе: оплата с расчётного счёта')">Оплатить с расчётного счёта</button>
+              </div>
+              <div class="m-card">
+                <h4>Календарь платежей</h4>
+                <div class="pay-row"><div>15 декабря<div class="d">транш 350 000 ₽ · проценты + тело</div></div><b>60 480 ₽</b></div>
+                <div class="pay-row"><div>15 января<div class="d">транш 350 000 ₽</div></div><b>60 480 ₽</b></div>
+                <div class="pay-row"><div>15 февраля<div class="d">транш 350 000 ₽</div></div><b>60 480 ₽</b></div>
+              </div>
+              <div class="m-card">
+                <h4>Автопополнение лимита</h4>
+                <p class="sched-note" style="margin-bottom:10px">При полном погашении транша лимит восстанавливается автоматически — заявку подавать заново не нужно.</p>
+                <span class="status-pill pill-ok">Включено</span>
+              </div>
+            </div>
+
+            <!-- TAB: документы -->
+            <div class="app-tab" id="b-tab-docs">
+              <div class="m-card">
+                <h4>Реквизиты компании</h4>
+                <div class="pay-row"><div>ИНН / ОГРП</div><b>7700… / 1157…</b></div>
+                <div class="pay-row"><div>Оборот по счёту (3 мес.)</div><b>4,2 млн ₽</b></div>
+                <div class="pay-row"><div>Средний чек поставщика</div><b>312 000 ₽</b></div>
+              </div>
+              <div class="m-card">
+                <h4>Документы</h4>
+                <div class="pay-row"><div>Договор кредитной линии<div class="d">PDF · обновлён 10 декабря</div></div><b>↓</b></div>
+                <div class="pay-row"><div>График траншей<div class="d">PDF</div></div><b>↓</b></div>
+                <div class="pay-row"><div>Закрывающие счета<div class="d">3 файла</div></div><b>↓</b></div>
+              </div>
+              <div class="m-card">
+                <h4>Запрос в поддержку</h4>
+                <p class="sched-note" style="margin-bottom:10px">Персональный менеджер ответит в рабочее время. Для срочного оборота — пометка «горячий платёж».</p>
+                <button class="m-btn m-btn-outline" onclick="alert('В прототипе: чат с менеджером')">Написать менеджеру</button>
+              </div>
+            </div>
+
+          </div>
+          <div class="tabbar">
+            <button class="active" data-tab="b-tab-line" onclick="phoneTab(this)"><span class="t-ico">⌁</span>Линия</button>
+            <button data-tab="b-tab-pay" onclick="phoneTab(this)"><span class="t-ico">≡</span>Платежи</button>
+            <button data-tab="b-tab-docs" onclick="phoneTab(this)"><span class="t-ico">☁</span>Документы</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <h3>Решения по дизайну</h3>
+        <ul>
+          <li><b>Кредитная линия вместо разовых займов</b><p>Бизнесу нужен не «займ до зарплаты», а запас оборотных средств. Лимит с траншами делает приложение ежедневным инструментом: открыл — взял — вернул.</p></li>
+          <li><b>Лимит — главный экран, тёмная карточка сверху</b><p>Первое, что видит владелец: сколько денег доступно прямо сейчас. Это встроенная механику возврата: свободный лимит подталкивает взять новый транш.</p></li>
+          <li><b>Платёж за завтра — красным, а не в списке</b><p>Просрочка корпоративного платежа бьёт по деловой репутации сильнее, чем по кошельку. Ближайший платёж вынесен наверх с таймером «через 1 день».</p></li>
+          <li><b>Реальная экономика для скоринга</b><p>ИНН, ОГРП и обороты по расчётному счёту — их приложение запрашивает один раз при открытии линии, дальше обновляет само по выписке.</p></li>
+          <li><b>Документы и менеджер — в том же приложении</b><p>Бизнесу важен закрывающий счёт и ЭЦП-подпись договора прямо с телефона: меньше бумажной почты, быстрее бухгалтерия.</p></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ── переключение видов ── */
+document.querySelectorAll('.view-switch button').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.view-switch button').forEach(function(x){x.classList.remove('active')});
+    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active')});
+    b.classList.add('active');
+    document.getElementById(b.dataset.view).classList.add('active');
+    window.scrollTo(0,0);
+  });
+});
+
+/* ── форматирование ── */
+var rub = new Intl.NumberFormat('ru-RU');
+function money(n){ return rub.format(Math.round(n)) + ' ₽'; }
+function dateIn(days){
+  var d = new Date(); d.setDate(d.getDate()+days);
+  return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+}
+
+/* ── лендинг: калькулятор B2C ──
+   ставка 0,8%/день (законодательный потолок), 0% — акция первого займа до 15 000 ₽ */
+function calcB2C(amount, days){
+  var rate = amount <= 15000 ? 0 : 0.008;
+  var total = amount * (1 + rate*days);
+  return {rate: rate, total: total,
+          psk: rate===0 ? 'Первый займ — 0%, платите ровно ту же сумму' :
+               'Полная стоимость кредита: ' + Math.round(rate*365*100) + '% годовых (законный предел — 292%)'};
+}
+function updLanding(){
+  var a = +document.getElementById('c-amount').value;
+  var d = +document.getElementById('c-days').value;
+  document.getElementById('c-amount-out').textContent = money(a);
+  document.getElementById('c-days-out').textContent = d + ' ' + plural(d,'день','дня','дней');
+  var r = calcB2C(a,d);
+  document.getElementById('c-total').textContent = money(r.total);
+  document.getElementById('c-date').textContent = 'к ' + dateIn(d);
+  document.getElementById('c-rate').textContent = r.rate===0 ? '0% в день' : '0,8% в день';
+  document.getElementById('c-psk').textContent = r.psk;
+}
+document.getElementById('c-amount').addEventListener('input', updLanding);
+document.getElementById('c-days').addEventListener('input', updLanding);
+updLanding();
+
+/* ── лендинг: пример B2B ── 1 000 000 ₽, 6 мес, 1,5%/мес, аннуитет ── */
+(function(){
+  var P=1000000, m=0.015, n=6;
+  var pay = P*m/(1-Math.pow(1+m,-n));
+  document.getElementById('biz-example').textContent =
+    money(pay) + ' / месяц · итого ' + money(pay*n);
+})();
+
+function plural(n,a,b,c){var m=n%10,h=n%100;if(m===1&&h!==11)return a;if(m>=2&&m<=4&&(h<10||h>=20))return b;return c}
+
+/* ── телефон: табы ── */
+function phoneTab(btn){
+  var bar = btn.parentElement, body = bar.previousElementSibling;
+  bar.querySelectorAll('button').forEach(function(x){x.classList.remove('active')});
+  body.querySelectorAll('.app-tab').forEach(function(t){t.classList.remove('active')});
+  btn.classList.add('active');
+  body.querySelector('#'+btn.dataset.tab).classList.add('active');
+}
+
+/* ── телефон B2C: калькулятор + визард ── */
+function updAppB2C(){
+  var a = +document.getElementById('p-amount').value;
+  var d = +document.getElementById('p-days').value;
+  document.getElementById('p-amount-out').textContent = money(a);
+  document.getElementById('p-days-out').textContent = d + ' ' + plural(d,'день','дня','дней');
+  var r = calcB2C(a,d);
+  document.getElementById('p-rate').textContent = r.rate===0 ? '0% в день' : '0,8% в день';
+  document.getElementById('p-total').textContent = money(r.total);
+  document.getElementById('p-date').textContent = dateIn(d);
+  document.getElementById('p-first').textContent = r.rate===0 ? '0% — та же сумма' : 'не первый займ';
+}
+document.getElementById('p-amount').addEventListener('input', updAppB2C);
+document.getElementById('p-days').addEventListener('input', updAppB2C);
+updAppB2C();
+
+function pStep(n){
+  for(var i=1;i<=3;i++) document.getElementById('pw-'+i).style.display = (i===n?'block':'none');
+  document.querySelectorAll('#p-tab-apply .wizard-steps span').forEach(function(s,i){
+    s.classList.toggle('done', i < n);
+  });
+  if(n===3){
+    var h=document.getElementById('p-status-h'), p=document.getElementById('p-status-p'),
+        ch=document.getElementById('p-check'), ok=document.getElementById('p-approved');
+    h.textContent='Решение принимается…'; p.textContent='Обычно это занимает до 2 минут. Можно закрыть приложение — придёт push.';
+    ch.style.background='var(--amber)'; ch.textContent='…'; ok.style.display='none';
+    setTimeout(function(){
+      h.textContent='Одобрено'; p.textContent='Деньги можно получить на карту •• 4417.';
+      ch.style.background='var(--accent)'; ch.textContent='✓';
+      document.getElementById('p-approved-sum').textContent =
+        money(+document.getElementById('p-amount').value * (document.getElementById('p-amount').value<=15000
+          ? 1 : (1 + 0.008*(+document.getElementById('p-days').value))));
+      document.getElementById('p-approved-date').textContent = dateIn(+document.getElementById('p-days').value);
+      ok.style.display='block';
+    },1600);
+  }
+}
+
+/* ── телефон B2B: калькулятор транша ── 1,5%/мес, аннуитет 6 мес ── */
+function updAppB2B(){
+  var a = +document.getElementById('b-amount').value;
+  document.getElementById('b-amount-out').textContent = money(a);
+  var m=0.015,n=6, pay=a*m/(1-Math.pow(1+m,-n));
+  document.getElementById('b-monthly').textContent = money(pay);
+}
+document.getElementById('b-amount').addEventListener('input', updAppB2B);
+updAppB2B();
+</script>
+</body>
+</html>
